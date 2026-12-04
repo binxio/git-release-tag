@@ -1,26 +1,23 @@
-CURRENT_VERSION=$(git-release-tag show)
+CURRENT_VERSION=$(shell git-release-tag show)
 
-dist/git-release-tag-$(CURRENT_VERSION).tag.gz: src/*/* setup.py
+.PHONY: build upload-dist clean test fmt
+
+build:
 	rm -rf dist/*
-	pipenv run python setup.py check
-	pipenv run python setup.py build
-	pipenv run python setup.py sdist
+	uv build
 
-upload-dist: dist/git-release-tag-$(CURRENT_VERSION).tag.gz
-	pipenv run twine upload dist/*
+upload-dist: build
+	uv run twine upload dist/*
 
-
-Pipfile.lock: Pipfile setup.py
-	pipenv update -d
+uv.lock: pyproject.toml
+	uv lock
 
 clean:
-	rm -rf target dist
-	pipenv --rm
-	find . -name \*.pyc | xargs rm 
+	rm -rf target dist build .venv
+	find . -name \*.pyc | xargs rm
 
-test: 
-	[ -z "$(shell ls -1 tests/test*.py 2>/dev/null)" ] || PYTHONPATH=$(PWD)/src pipenv run pytest ./tests/test*.py
+test:
+	uv run pytest
 
 fmt:
-	black $(find src -name *.py) tests/*.py
-
+	uv run black src tests

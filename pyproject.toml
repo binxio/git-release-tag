@@ -1,3 +1,41 @@
 [build-system]
-requires = ["setuptools", "wheel"]
-build-backend = "setuptools.build_meta:__legacy__"
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "git-release-tag"
+version = "0.7.6"
+description = "semantic version tag support for components git repositories"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "BSD" }
+authors = [{ name = "Mark van Holsteijn", email = "mark@binx.io" }]
+dependencies = ["click"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: BSD License",
+    "Operating System :: POSIX",
+    "Operating System :: MacOS",
+    "Operating System :: Unix",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+
+[project.urls]
+Homepage = "https://github.com/binxio/git-release-tag"
+
+[project.scripts]
+git-release-tag = "git_release_tag.__main__:main"
+
+[dependency-groups]
+dev = ["pytest", "twine"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

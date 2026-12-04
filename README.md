@@ -112,23 +112,23 @@ is a command that is executed before the changes are committed.
 git-release-tag initialize \
     --initial-release 1.0.0 \
     --tag-prefix v \
-    --pre-tag-command 'sed -i "" -e "s/version=.*/version=\"@@RELEASE@@\",/g" setup.py' \
+    --pre-tag-command 'sed -i "" -e "s/^version = .*/version = \"@@RELEASE@@\"/g" pyproject.toml' \
     .
->> INFO: commit changes to .release, setup.py in .
+>> INFO: commit changes to .release, pyproject.toml in .
 >> INFO: release 1.0.0 of . tagged by v1.0.0
 ```
 
-The content of setup.py now reflects the released version and is included in the commit:
+The content of pyproject.toml now reflects the released version and is included in the commit:
 ```bash
-grep version= setup.py
->> version="1.0.0",
+grep ^version pyproject.toml
+>> version = "1.0.0"
 ```
 
 ## installing the utility
 To install the utility, type:
 
 ```bash
-pip install git-release-tag
+pip install git-release-tag   # or: uv tool install git-release-tag
 ```
  
 ## inspired by native git describe
