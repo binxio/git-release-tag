@@ -399,6 +399,7 @@ class ReleaseInfo(object):
         """
         filters all directories with a .release configuration and returns a list of ReleaseInfo.
         if recursive is specified the directories are traversed to find all subdirectories with a .release.
+        .release files ignored by git are skipped, see is_ignored_by_git.
         If no directories are specified, the current working directory is used.
         The resulting list is sorted depth first, to ensure that parent directories are processed last.
         """
@@ -410,6 +411,11 @@ class ReleaseInfo(object):
             for dir in directories:
                 for root, _, files in os.walk(dir, topdown=False):
                     for item in fnmatch.filter(files, ".release"):
+                        if is_ignored_by_git(os.path.join(root, item), dir):
+                            log.debug(
+                                f"skipping {os.path.join(root, item)}, ignored by git"
+                            )
+                            continue
                         info = ReleaseInfo(path=os.path.join(root), dry_run=dry_run)
                         info.read()
                         result.append(info)
@@ -459,6 +465,33 @@ def order_release_infos(release_infos: [ReleaseInfo]) -> [ReleaseInfo]:
             visit(directory, stack, visited)
 
     return [infos[p] for p in filter(lambda p: p in infos, stack)]
+
+
+def is_ignored_by_git(path: str, start: str) -> bool:
+    """
+    returns True if git ignores `path`, either in the repository that contains it, or because
+    that repository is a nested repository (such as a worktree) in a directory that an
+    enclosing repository below `start` ignores. Paths outside a git repository and paths in
+    submodules are not ignored.
+    """
+    start = os.path.realpath(start)
+    path = os.path.realpath(path)
+    while True:
+        directory = os.path.dirname(path)
+        _, process = git.exec(
+            ["git", "check-ignore", "--quiet", "--", path],
+            directory,
+            fail_on_error=False,
+        )
+        if process.returncode == 0:
+            return True
+
+        toplevel = ReleaseInfo.git_top_level(directory)
+        if not toplevel or toplevel == start:
+            return False
+        if os.path.commonpath([toplevel, start]) != start:
+            return False
+        path = toplevel
 
 
 def add_arguments(command: [str], arguments: [str]) -> [str]:
