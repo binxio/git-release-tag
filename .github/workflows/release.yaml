@@ -4,9 +4,14 @@ on:
     tags:
       - '*'
 jobs:
-  build:
-    name: snapshot
+  pypi-publish:
+    name: Upload release to PyPI
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    environment:
+      name: release
+      url: https://pypi.org/p/git-release-tag
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
@@ -15,8 +20,4 @@ jobs:
       - name: build
         run: make build
       - name: distribute application
-        uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          user: __token__
-          password: ${{secrets.twine_password }}
-          packages_dir: dist/
+	uses: pypa/gh-action-pypi-publish@release/v1
