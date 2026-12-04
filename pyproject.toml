@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "git-release-tag"
-version = "0.7.6"
+version = "0.8.0"
 description = "semantic version tag support for components git repositories"
 readme = "README.md"
 requires-python = ">=3.9"
